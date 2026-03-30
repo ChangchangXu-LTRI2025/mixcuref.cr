@@ -11,7 +11,7 @@ library(ggforce)
 library(htmlwidgets)
 library(plotly)
 
-
+  outdat <- rbind.data.frame()
 for (i in seq(alpha_lo, alpha_hi, by = a_step)) {
   for (j in seq(beta_lo, beta_hi, by = b_step)) {
 
@@ -51,5 +51,5 @@ p.exlr <- plot_ly(
 
 
 htmlwidgets::saveWidget(p.exlr, "PLCR_surface.html", selfcontained = TRUE)
-
+return(p.exlr)
 }
