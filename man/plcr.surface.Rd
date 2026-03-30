@@ -73,7 +73,7 @@ Changchang Xu
 \examples{
 data(ANNbcBMdat5)
 # Plot the 3D PLCR of single covariate Her2 under MC model parameters using maximum likelihoodlizards.
-mixcure.penal.polar.plcr(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,
+plcr.surface(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,
 covar = 1, data = ANNbcBMdat5,init = c(5,rep(0,5),-10,rep(0,5),0.1), pl=F)
 
 }
