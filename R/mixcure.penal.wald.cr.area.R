@@ -103,7 +103,7 @@ mixcure.penal.wald.cr.area <- function(formula, data, apct = 0.05,init, true.val
   maximizer0 <- nlm(
     f = loglik.mixture, p = init, survt=survt, design.matrix=design.matrix,
     pl = pl,
-    iterlim = 100, hessian=F);
+    iterlim = 100, hessian=T);
 
   var.est <- maximizer0$estimate
   var.mat <- solve(maximizer0$hessmat)
