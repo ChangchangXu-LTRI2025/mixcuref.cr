@@ -124,7 +124,7 @@ mixcure.penal.wald.cr.area <- function(formula, data, apct = 0.05,init, true.val
 
   coef.table <- cbind(
     'coef.cure'   = var.est[index.cure.v],
-    'coef.surv'   = exp(var.est[index.surv.v]),
+    'coef.surv'   = var.est[index.surv.v],
     'se.cure'    = sqrt(diag(var.mat)[index.cure.v]),
     'se.surv'    = sqrt(diag(var.mat)[index.surv.v]),
     'corr'        = corr.var[index.surv.v],
