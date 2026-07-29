@@ -239,6 +239,40 @@ require(abind)
   ll.table <- cbind.data.frame(llr=ll.compl3,pval=ll.pval);
   rownames(ll.table) <- colnames(design.matrix);
 
+  z.score <- maximizer0$estimate / sqrt(diag(var.mat));
+
+  coef.table.cure <- cbind(
+    'coef'        = maximizer0$estimate[index.cure.v],
+    'exp(coef)'   = exp(maximizer0$estimate[index.cure.v]),
+    'se(coef)'    = sqrt(diag(var.mat)[index.cure.v]),
+    'z'           = z.score[index.cure.v],
+    'Pr(>|z|)'    = 2 * (1 - pnorm(abs(z.score[index.cure.v]))),
+    'LCI.95%' = maximizer0$estimate[index.cure.v] - 1.96 * sqrt(diag(var.mat)[index.cure.v]),
+    'UCI.95%' = maximizer0$estimate[index.cure.v] + 1.96 * sqrt(diag(var.mat)[index.cure.v])
+  );
+  rownames(coef.table.cure) <- colnames(design.matrix);
+
+  coef.table.surv <- cbind(
+    'coef'        = maximizer0$estimate[index.surv.v],
+    'exp(coef)'   = exp(maximizer0$estimate[index.surv.v]),
+    'se(coef)'    = sqrt(diag(var.mat)[index.surv.v]),
+    'z'           = z.score[index.surv.v],
+    'Pr(>|z|)'    = 2 * (1 - pnorm(abs(z.score[index.surv.v]))),
+    'LCI.95%' = maximizer0$estimate[index.surv.v] - 1.96 * sqrt(diag(var.mat)[index.surv.v]),
+    'UCI.95%' = maximizer0$estimate[index.surv.v] + 1.96 * sqrt(diag(var.mat)[index.surv.v])
+  );
+  rownames(coef.table.surv) <- colnames(design.matrix);
+
+  coef.table.alpha <- cbind(
+    'coef'     = alpha.hat,
+    'se(coef)' = sqrt(diag(var.mat)[index.gamma]),
+    'z'        = z.score[index.gamma],
+    'Pr(>|z|)' = 2 * (1 - pnorm(abs(z.score[index.gamma]))),
+    'LCI.95%'  = maximizer0$estimate[index.gamma] - 1.96 * sqrt(diag(var.mat)[index.gamma]),
+    'UCI.95%'  = maximizer0$estimate[index.gamma] + 1.96 * sqrt(diag(var.mat)[index.gamma]),
+    'loglik' = -maximizer0$minimum
+  );
+  rownames(coef.table.alpha) <- 'alpha';
 
 #run.time = proc.time() - init.time
 
@@ -248,7 +282,8 @@ require(abind)
 #######################################
 
 
-out <- list(ll.table);
+out <- list(coef.table.cure, coef.table.surv,
+            coef.table.alpha, ll.table);
 class(out) <- c('mixcure', 'list');
 
 return(out);
