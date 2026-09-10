@@ -9,7 +9,7 @@
 ########### CREATED ON 2021-10-26;
 ########### LAST MODIFIED 2021-10-26:
 
-mixcure.penal.lrt.2d <- function(formula, data, init, pl, est.tru, iterlim = 200) {
+mixcure.penal.lrt.2d <- function(formula, data, init, pl, iterlim = 200) {
 require(splines)
 require(survival)
 require(abind)
@@ -114,7 +114,8 @@ require(abind)
     iterlim = iterlim, hessian=TRUE);
 
   loglik0 <- -maximizer0$minimum
-
+  est.tru <- maximizer0$estimate
+  
   loglik.mixture.profile <- function(p, survt,k.cur, k.sur, param.est.cur, param.est.sur,
     design.matrix1 = design.matrix, design.matrix0 = design.matrix,
     index.cure.var = index.cure.v, index.surv.var = index.surv.v, pl) {
@@ -239,7 +240,10 @@ require(abind)
   ll.table <- cbind.data.frame(llr=ll.compl3,pval=ll.pval);
   rownames(ll.table) <- colnames(design.matrix);
 
+  hessmat <- maximizer0$hessian;
+  var.mat <- solve(hessmat);
   z.score <- maximizer0$estimate / sqrt(diag(var.mat));
+  alpha.hat <- maximizer0$estimate[index.gamma];
 
   coef.table.cure <- cbind(
     'coef'        = maximizer0$estimate[index.cure.v],
@@ -282,8 +286,14 @@ require(abind)
 #######################################
 
 
-out <- list(coef.table.cure, coef.table.surv,
-            coef.table.alpha, ll.table);
+out <- list(
+  coefficients = list(
+    cure = coef.table.cure, 
+    surv = coef.table.surv, 
+    alpha = coef.table.alpha
+    #   run.time
+  ),
+  llr = ll.table);
 class(out) <- c('mixcure', 'list');
 
 return(out);
