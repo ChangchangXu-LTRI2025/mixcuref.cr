@@ -4,6 +4,17 @@
 ##############################################
 
 mixcure.penal.plcr.area <- function(obj) {
+  pairs <- attr(obj, "joint_coefficients")
+  if (!is.null(pairs)) {
+    region <- obj$plcr
+    angle_steps <- diff(region[[ncol(region)]])
+    area <- vapply(seq_along(pairs), function(i) {
+      radius_sq <- region[[i + 1L]]^2
+      # Integrate one half of the squared radius over the angle.
+      sum(angle_steps * (head(radius_sq, -1L) + tail(radius_sq, -1L))) / 4
+    }, numeric(1L))
+    return(data.frame(var.name = pairs, cr.area = area))
+  }
   require(splines)
   require(survival)
   require(abind)

@@ -8,4 +8,5 @@ Description: R statistical language function package mainly provides bivariate C
 Encoding: UTF-8
 LazyData: true
 Lincense: GPL-3
+Imports: mixcuref, survival
 

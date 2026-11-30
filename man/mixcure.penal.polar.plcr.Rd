@@ -8,18 +8,22 @@ Profile likelihood confidence region estimation by radial-angular method
 Radial-angular method estimated profile likelihood confidence region edge points for logOR and logHR of the same covariate under the Weibull PH MC model, with the option of Firth-type penalized likelihood estimation or standard maximum likelihood estimation.
 }
 \usage{
-mixcure.penal.polar.plcr(formula, data, apct = 0.05,init, pl)
+mixcure.penal.polar.plcr(formula, data, apct = 0.05, init, pl,
+  cure_only = NULL, latency_only = NULL, iterlim = 100L)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
   \item{formula}{
-MC model specification in the form of a conventional survival model, i.e., Surv()~. Note the whatever x variables specified in the latency part of the model are assumed to be also regressed on in the incidence part, and vice versa.
+Model specification of the form \code{Surv(time, status) ~ terms}. By default
+the terms are included in both components.
 }
   \item{data}{
   a data object in the form of dataframe.
   }
   \item{init}{
-  a vector of initial values input for the optimization of the vector of parameters specified in the likelihood. Usually, specified in the order of 1) regression parameters for the incidence part, 2) regression parameters for the latency part, and 3) the shape parameter of Weibull hazard function for the latency part.
+  Starting values ordered by incidence coefficients, latency coefficients, and
+  Weibull shape. When component assignments are supplied, either the shared
+  model or selected model starting vector may be used, or \code{init} may be omitted.
   }
   \item{pl}{
   if TRUE, uses FT-PL; otherwise uses the usual likelihood for the model.
@@ -27,9 +31,17 @@ MC model specification in the form of a conventional survival model, i.e., Surv(
   \item{apct}{
   specifies the alpha level of the bivariate confidence region, default is 0.05.
   }
+  \item{cure_only, latency_only}{
+  Character vectors containing formula term labels to include only in the
+  incidence or latency component, respectively. Every design-matrix column
+  for a selected term follows its assignment.
+  }
+  \item{iterlim}{Iteration limit for fitting and profiling with component assignments.}
 }
 \details{
-For categorical variables of 3 or more categories, pre-treatment for transforming it to binary dummy variables are needed, when being specified in the formula.
+With component assignments, a region is computed only for non-intercept
+coefficients present in both model components. Separate coefficients that
+belong to either component are estimated and profiled as nuisance parameters.
 }
 \value{
 The mixcure.penal.est function returns a list of three sub-lists containing:

@@ -9,7 +9,12 @@
 ########### CREATED ON 2021-10-26;
 ########### LAST MODIFIED 2021-10-26:
 
-mixcure.penal.lrt.2d <- function(formula, data, init, pl, iterlim = 200) {
+mixcure.penal.lrt.2d <- function(formula, data, init, pl, iterlim = 200,
+                                 cure_only = NULL, latency_only = NULL) {
+  if (.cr_has_assignment(cure_only, latency_only)) {
+    if (missing(init)) init <- NULL
+    return(.cr_selected_lrt(formula, data, init, pl, iterlim, cure_only, latency_only))
+  }
 require(splines)
 require(survival)
 require(abind)

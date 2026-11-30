@@ -9,7 +9,21 @@
 ########## Error checking for cure uppper points iter2;
 ########## maximizer$temp1 is not consistent in and out of iter2 loop;
 
-mixcure.penal.profile.point <- function(formula, data, init, k, kval, pl, iterlim = 200) {
+mixcure.penal.profile.point <- function(formula, data, init, k, kval, pl, iterlim = 200,
+                                        cure_only = NULL, latency_only = NULL) {
+  if (.cr_has_assignment(cure_only, latency_only)) {
+    if (missing(init)) init <- NULL
+    model <- mixcuref::mixcure_profile_model(
+      formula, data, init = init, cure_only = cure_only, latency_only = latency_only
+    )
+    name <- .cr_pair_name(model, k)
+    if (!is.numeric(kval) || length(kval) != 2L || any(!is.finite(kval))) {
+      stop("'kval' must contain a finite incidence and latency coefficient.", call. = FALSE)
+    }
+    pair <- .cr_pair_index(model, name)
+    fit <- .cr_profile_fit(model, pair, kval, pl, model$init, iterlim)
+    return(list(coefficients = list(c(pair[1L], kval, -fit$minimum, fit$estimate))))
+  }
 require(splines)
 require(survival)
 require(abind)

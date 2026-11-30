@@ -8,12 +8,14 @@ Wald-type 2d test statistic and confidence region area
 A function that calculates Wald-type 2d test statistic, p values and confidence region areas for each of the covariates under MC model
 }
 \usage{
-mixcure.penal.wald.cr.area(formula, data, apct = 0.05, init, true.val, pl)
+mixcure.penal.wald.cr.area(formula, data, apct = 0.05, init, true.val, pl,
+  cure_only = NULL, latency_only = NULL)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
   \item{formula}{
-  MC model specification in the form of a conventional survival model, i.e., Surv()~. Note the whatever x variables specified in the latency part of the model are assumed to be also regressed on in the incidence part, and vice versa.
+  Model specification of the form \code{Surv(time, status) ~ terms}. By default
+  the terms are included in both components.
   }
   \item{data}{
   a data object in the form of dataframe.
@@ -25,10 +27,16 @@ mixcure.penal.wald.cr.area(formula, data, apct = 0.05, init, true.val, pl)
   a vector of initial values input for the optimization of the vector of parameters specified in the likelihood. Usually, specified in the order of 1) regression parameters for the incidence part, 2) regression parameters for the latency part, and 3) the shape parameter of Weibull hazard function for the latency part.
   }
   \item{true.val}{
-  identify the null values for constructing the Wald test statistic.
+  Null values for constructing the Wald test statistic. With component
+  assignments, supply one value per retained parameter or a two-element
+  vector of null incidence and latency coefficients to use for all pairs.
   }
   \item{pl}{
   if TRUE, uses FT-PL; otherwise uses the usual likelihood for the model.
+  }
+  \item{cure_only, latency_only}{
+  Character vectors containing formula term labels to include only in the
+  incidence or latency component, respectively.
   }
 
 }

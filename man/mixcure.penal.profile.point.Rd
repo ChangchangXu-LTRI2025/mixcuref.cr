@@ -8,18 +8,22 @@
 A function to generate 3D data points for interactive Profile likelihood confidence surface under MC. Called under plcr.surface() function.
 }
 \usage{
-mixcure.penal.profile.point(formula, data, init, k, kval, pl, iterlim = 200)
+mixcure.penal.profile.point(formula, data, init, k, kval, pl, iterlim = 200,
+  cure_only = NULL, latency_only = NULL)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
   \item{formula}{
-MC model specification in the form of a conventional survival model, i.e., Surv()~. Note the whatever x variables specified in the latency part of the model are assumed to be also regressed on in the incidence part, and vice versa.
+Model specification of the form \code{Surv(time, status) ~ terms}. By default
+the terms are included in both components.
 }
   \item{data}{
   a data object in the form of dataframe.
   }
   \item{k}{
-  identify the order number of single covariate in the specified MC model.
+  Position of the covariate coefficient in the incidence design matrix,
+  including the intercept. When component assignments are supplied, a design
+  column name may also be used and the coefficient must occur in both components.
   }
     \item{kval}{
   a two-element vector (i,j) that points to the value of point (logOR, logHR) to be considered for estimating the profile likelihood function.
@@ -32,6 +36,10 @@ MC model specification in the form of a conventional survival model, i.e., Surv(
   }
   \item{iterlim}{
   identify uplimt of iteration numbers for likelihood optimization under nlm().
+  }
+  \item{cure_only, latency_only}{
+  Character vectors containing formula term labels to include only in the
+  incidence or latency component, respectively.
   }
 }
 \details{

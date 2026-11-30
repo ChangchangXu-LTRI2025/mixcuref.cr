@@ -1,8 +1,8 @@
 #' Adapter for meta-layer: fit mixcuref.cr from a mc_spec
 #'
 #' The mixcuref.cr package's core functions work with a single survival formula
-#' of the form \code{Surv(time, status) ~ x1 + x2 + ...} and assume the same
-#' covariates appear in both the incidence and latency parts of the model.
+#' of the form \code{Surv(time, status) ~ x1 + x2 + ...}. By default all
+#' covariates appear in both the incidence and latency parts.
 #'
 #' The meta-layer (e.g., Mixcuref.Meta) stores incidence and latency formulas
 #' separately in a list-like \code{spec} object. This adapter builds a combined
@@ -16,8 +16,11 @@
 #' @param control A list of engine-specific controls. Supported entries include:
 #'   \itemize{
 #'     \item \code{pl}: logical; use Firth-type penalized likelihood (default FALSE).
-#'     \item \code{apct}: numeric; polar step size passed to \code{mixcure.penal.polar.plcr} (default 0.05).
+#'     \item \code{apct}: numeric; significance level for the region (default 0.05).
 #'     \item \code{init}: numeric vector of initial values (default constructed automatically).
+#'     \item \code{cure_only}, \code{latency_only}: model terms
+#'       assigned to only the named component.
+#'     \item \code{iterlim}: iteration limit for component-specific profiling (default 100).
 #'   }
 #' @return The fitted object returned by \code{mixcure.penal.polar.plcr()}.
 #' @export
@@ -62,7 +65,9 @@ mixcurefcr_fit <- function(spec, control = list()) {
   apct <- control$apct %||% 0.05
 
   init <- control$init
-  if (is.null(init)) {
+  cure_only <- if ("cure_only" %in% names(control)) control$cure_only else spec$cure_only
+  latency_only <- if ("latency_only" %in% names(control)) control$latency_only else spec$latency_only
+  if (is.null(init) && !.cr_has_assignment(cure_only, latency_only)) {
     mf <- stats::model.frame(formula, data = dat, na.action = stats::na.omit)
     mm <- stats::model.matrix(formula, data = mf)
     k <- ncol(mm)
@@ -74,7 +79,10 @@ mixcurefcr_fit <- function(spec, control = list()) {
     data = dat,
     apct = apct,
     init = init,
-    pl = pl
+    pl = pl,
+    cure_only = cure_only,
+    latency_only = latency_only,
+    iterlim = control$iterlim %||% 100L
   )
 }
 

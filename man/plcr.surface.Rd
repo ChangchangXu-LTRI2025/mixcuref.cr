@@ -8,18 +8,23 @@
 A function to generate the interactive 3D Profile likelihood confidence surface of the joint confidence region (PLCR) estimation of logOR and logHR of the same covariate under MC model
 }
 \usage{
-plcr.surface(formula, covar,indata, init, pl, alpha_lo=-2, alpha_hi=2, beta_lo=-2, beta_hi=2, a_step=0.1, b_step=0.1, title_name=NULL)
+plcr.surface(formula, covar, indata, init, pl, alpha_lo = -2, alpha_hi = 2,
+  beta_lo = -2, beta_hi = 2, a_step = 0.1, b_step = 0.1,
+  title_name = NULL, cure_only = NULL, latency_only = NULL)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
   \item{formula}{
-  MC model specification in the form of a conventional survival model, i.e., Surv()~. Note the whatever x variables specified in the latency part of the model are assumed to be also regressed on in the incidence part, and vice versa.
+  Model specification of the form \code{Surv(time, status) ~ terms}. By default
+  the terms are included in both components.
   }
-  \item{data}{
+  \item{indata}{
   a data object in the form of dataframe.
   }
   \item{covar}{
-  identify the order number of single covariate in the specified MC model.
+  Position of the covariate coefficient among non-intercept incidence
+  coefficients. When component assignments are supplied, a design column name
+  may also be used and the coefficient must occur in both components.
   }
   \item{init}{
   a vector of initial values input for the optimization of the vector of parameters specified in the likelihood. Usually, specified in the order of 1) regression parameters for the incidence part, 2) regression parameters for the latency part, and 3) the shape parameter of Weibull hazard function for the latency part.
@@ -47,6 +52,10 @@ plcr.surface(formula, covar,indata, init, pl, alpha_lo=-2, alpha_hi=2, beta_lo=-
   }
   \item{title_name}{
   Title of the plot. Note default is NULL.
+  }
+  \item{cure_only, latency_only}{
+  Character vectors containing formula term labels to include only in the
+  incidence or latency component, respectively.
   }
 }
 \details{

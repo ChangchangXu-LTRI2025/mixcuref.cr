@@ -4,6 +4,10 @@
 
 
 plot.mixcure.penal.polar.plcr <- function(obj_cr, cr_type="PLCR", title_name =NULL, plci=NULL) {
+  pairs <- attr(obj_cr, "joint_coefficients")
+  if (!is.null(pairs)) {
+    return(.cr_plot_selected(obj_cr, pairs, cr_type, title_name, plci))
+  }
   
   require(ggplot2)
   require(reshape)
@@ -147,5 +151,54 @@ plot.mixcure.penal.polar.plcr <- function(obj_cr, cr_type="PLCR", title_name =NU
   }
   }
 }  
-    
-    
+
+.cr_plot_selected <- function(obj, pairs, cr_type, title_name, plci) {
+  if (!length(pairs)) {
+    stop("There are no covariate coefficients present in both model components.", call. = FALSE)
+  }
+  estimates <- obj$coefficients
+  region <- obj$plcr
+  angles <- region[[ncol(region)]]
+  wald <- identical(cr_type, "Wald")
+  centers <- data.frame(
+    variable = pairs, ax = estimates$cure[pairs, "coef"], by = estimates$surv[pairs, "coef"]
+  )
+  boundary <- do.call(rbind, lapply(seq_along(pairs), function(i) {
+    name <- pairs[i]
+    if (wald) {
+      keys <- c(paste0("cure.", name), paste0("surv.", name))
+      covariance <- obj$cov[keys, keys, drop = FALSE]
+      critical <- stats::qchisq(1 - attr(obj, "apct"), df = 2)
+      displacement <- sqrt(critical) * t(chol(covariance)) %*% rbind(cos(angles), sin(angles))
+    } else {
+      radii <- region[[i + 1L]]
+      displacement <- rbind(radii * cos(angles), radii * sin(angles))
+    }
+    data.frame(variable = name, ax = centers$ax[i] + displacement[1L, ],
+               by = centers$by[i] + displacement[2L, ])
+  }))
+
+  result <- ggplot2::ggplot(boundary, ggplot2::aes(x = ax, y = by)) +
+    ggplot2::geom_path(na.rm = TRUE) +
+    ggplot2::geom_point(data = centers) +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed") +
+    ggplot2::geom_vline(xintercept = 0, linetype = "dashed") +
+    ggplot2::coord_equal() +
+    ggplot2::facet_wrap(~variable) +
+    ggplot2::labs(x = "log OR", y = "log HR", title = title_name) +
+    ggplot2::theme_bw()
+
+  intervals <- if (wald) estimates else plci$coefficients
+  shown <- Reduce(intersect, list(pairs, rownames(intervals$cure), rownames(intervals$surv)))
+  if (length(shown)) {
+    limits <- data.frame(
+      variable = shown, ax = intervals$cure[shown, "coef"], by = intervals$surv[shown, "coef"],
+      ax_low = intervals$cure[shown, "LCI.95%"], ax_high = intervals$cure[shown, "UCI.95%"],
+      by_low = intervals$surv[shown, "LCI.95%"], by_high = intervals$surv[shown, "UCI.95%"]
+    )
+    result <- result +
+      ggplot2::geom_segment(data = limits, ggplot2::aes(x = ax_low, xend = ax_high, yend = by)) +
+      ggplot2::geom_segment(data = limits, ggplot2::aes(y = by_low, xend = ax, yend = by_high))
+  }
+  result
+}
