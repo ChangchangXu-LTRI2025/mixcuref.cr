@@ -66,18 +66,23 @@ Changchang Xu
 %% ~~objects to See Also as \code{\link{help}}, ~~~
 }
 \examples{
-# Low event rate, 5 variable
-data(ANNbcBMdat5)
-# Calculate the PLCR of the MC model parameters using maximum likelihoodlizards.
-mc.plcr.mle5 <- mixcure.penal.polar.plcr(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,data=ANNbcBMdat5,init=c(5,rep(0,5),-10,rep(0,5),0.1), pl=F)
-# Calculate the PLCR of the MC model parameters using Firth-type penalized likelihoodlizards.
-mc.plcr.ple5 <- mixcure.penal.polar.plcr(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,data=ANNbcBMdat5,init=c(5,rep(0,5),-10,rep(0,5),0.1), pl=T)
+data(Simdata_6var, package = "mixcuref.cr")
 
-mc.plcr.mle5$coefficients
-mc.plcr.mle5$plcr
-mc.plcr.ple55$coefficients
-mc.plcr.ple5$plcr
+simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
+formula <- survival::Surv(Time, CENS == 1) ~ age10 + Clinical_factor_2
 
+# Estimate the profile likelihood region for AGE, scaled by decade.
+fit_ml <- mixcure.penal.polar.plcr(
+  formula, data = simdata, pl = FALSE, latency_only = "Clinical_factor_2"
+)
+fit_ple <- mixcure.penal.polar.plcr(
+  formula, data = simdata, pl = TRUE, latency_only = "Clinical_factor_2"
+)
+
+fit_ml$coefficients
+head(fit_ml$plcr)
+fit_ple$coefficients
+head(fit_ple$plcr)
 }
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):

@@ -1,5 +1,5 @@
-\name{plot.mixcure.penal.polar.plcr.R}
-\alias{plot.mixcure.penal.polar.plcr.R}
+\name{plot.mixcure.penal.polar.plcr}
+\alias{plot.mixcure.penal.polar.plcr}
 %- Also NEED an '\alias' for EACH other topic documented here.
 \title{
 Plotting profile likelihood confidence region (PLCR) estimation by radial-angular method
@@ -8,7 +8,7 @@ Plotting profile likelihood confidence region (PLCR) estimation by radial-angula
 A function that uses the output from mixcure.penal.polar.plcr() to plot PLCR by Radial-angular method with the option of overlaying it with marginal PLCIs for the same covariates. The default is plotting PLCR, and Wald-CR can also be plotted as an alternative.
 }
 \usage{
-plot.mixcure.penal.polar.plcr.R(obj_cr, cr_type="PLCR", title_name =NULL, plci=NULL)
+plot.mixcure.penal.polar.plcr(obj_cr, cr_type="PLCR", title_name =NULL, plci=NULL)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
@@ -47,22 +47,16 @@ Changchang Xu
 %% ~~objects to See Also as \code{\link{help}}, ~~~
 }
 \examples{
-# Low event rate, 5 variable
-data(ANNbcBMdat5)
+data(Simdata_6var, package = "mixcuref.cr")
 
-# Calculate the PLCR of the MC model parameters using maximum likelihoodlizards.
-mc.plcr.mle5 <- mixcure.penal.polar.plcr(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,data=ANNbcBMdat5,init=c(5,rep(0,5),-10,rep(0,5),0.1), pl=F)
+simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
+formula <- survival::Surv(Time, CENS == 1) ~ age10 + Clinical_factor_2
 
-plot.mixcure.penal.polar.plcr.R(mc.plcr.mle5, cr_type="PLCR", title_name =NULL, plci=NULL)
-plot.mixcure.penal.polar.plcr.R(mc.plcr.mle5, cr_type="Wald", title_name =NULL, plci=NULL)
-
-# Calculate the PLCR of the MC model parameters using Firth-type penalized likelihoodlizards.
-mc.plcr.ple5 <- mixcure.penal.polar.plcr(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,data=ANNbcBMdat5,init=c(5,rep(0,5),-10,rep(0,5),0.1), pl=T)
-
-plot.mixcure.penal.polar.plcr.R(mc.plcr.ple5, cr_type="PLCR", title_name =NULL, plci=NULL)
-plot.mixcure.penal.polar.plcr.R(mc.plcr.ple5, cr_type="Wald", title_name =NULL, plci=NULL)
-
-
+fit <- mixcure.penal.polar.plcr(
+  formula, data = simdata, pl = TRUE, latency_only = "Clinical_factor_2"
+)
+plot.mixcure.penal.polar.plcr(fit, cr_type = "PLCR")
+plot.mixcure.penal.polar.plcr(fit, cr_type = "Wald")
 }
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):

@@ -62,13 +62,16 @@ Changchang Xu
 %% ~~objects to See Also as \code{\link{help}}, ~~~
 }
 \examples{
-# Low event rate, 5 variable
-data(ANNbcBMdat5)
-# Calculate the Wald test statistic under the null values, 2df p value and CR area of the MC model parameters using maximum likelihoodlizards.
-mc.plcr.mle5 <- mixcure.penal.wald.cr.area(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,
-data=ANNbcBMdat5,
-true.val = c(rep(0,5),rep(0,5)), pl=F)
+data(Simdata_6var, package = "mixcuref.cr")
 
+simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
+formula <- survival::Surv(Time, CENS == 1) ~
+  age10 + Subtype_1 + Subype_2 + Subtype_3 + Clinical_factor_1 + Clinical_factor_2
+
+mixcure.penal.wald.cr.area(
+  formula, data = simdata, true.val = c(0, 0), pl = FALSE,
+  latency_only = "Clinical_factor_2"
+)
 }
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):

@@ -80,11 +80,20 @@ Changchang Xu
 %% ~~objects to See Also as \code{\link{help}}, ~~~
 }
 \examples{
-data(ANNbcBMdat5)
-# Plot the 3D PLCR of single covariate Her2 under MC model parameters using maximum likelihoodlizards.
-plcr.surface(Surv(Time, CENS == 1) ~ Her2 + LuminalA +TN +MENS0 + TUMCT,
-covar = 1, indata = ANNbcBMdat5,init = c(5,rep(0,5),-10,rep(0,5),0.1), pl=F)
+data(Simdata_6var, package = "mixcuref.cr")
 
+simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
+formula <- survival::Surv(Time, CENS == 1) ~ age10 + Clinical_factor_2
+
+\dontrun{
+# This example writes PLCR_surface.html to the working directory.
+plcr.surface(
+  formula, covar = "age10", indata = simdata, pl = FALSE,
+  latency_only = "Clinical_factor_2",
+  alpha_lo = -1, alpha_hi = 1, beta_lo = -1, beta_hi = 1,
+  a_step = 1, b_step = 1
+)
+}
 }
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):
