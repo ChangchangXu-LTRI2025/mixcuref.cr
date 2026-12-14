@@ -5,10 +5,9 @@
 ##################################
 
 
-mixcure.penal.wald.cr.area <- function(formula, data, apct = 0.05, init, true.val, pl,
+mixcure.penal.wald.cr.area <- function(formula, data, apct = 0.05, init = NULL, true.val, pl,
                                        cure_only = NULL, latency_only = NULL) {
-  if (.cr_has_assignment(cure_only, latency_only)) {
-    if (missing(init)) init <- NULL
+  if (is.null(init) || .cr_has_assignment(cure_only, latency_only)) {
     return(.cr_selected_wald(formula, data, apct, init, true.val, pl, cure_only, latency_only))
   }
 

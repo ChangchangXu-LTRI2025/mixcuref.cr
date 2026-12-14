@@ -8,7 +8,7 @@ Wald-type 2d test statistic and confidence region area
 A function that calculates Wald-type 2d test statistic, p values and confidence region areas for each of the covariates under MC model
 }
 \usage{
-mixcure.penal.wald.cr.area(formula, data, apct = 0.05, init, true.val, pl,
+mixcure.penal.wald.cr.area(formula, data, apct = 0.05, init = NULL, true.val, pl,
   cure_only = NULL, latency_only = NULL)
 }
 %- maybe also 'usage' for other objects documented here.
@@ -24,10 +24,10 @@ mixcure.penal.wald.cr.area(formula, data, apct = 0.05, init, true.val, pl,
   identify the significance level for Wald test statistic.
   }
   \item{init}{
-  a vector of initial values input for the optimization of the vector of parameters specified in the likelihood. Usually, specified in the order of 1) regression parameters for the incidence part, 2) regression parameters for the latency part, and 3) the shape parameter of Weibull hazard function for the latency part.
+  Starting values in incidence, latency, and Weibull shape order. Omit \code{init} to obtain automatic starting values.
   }
   \item{true.val}{
-  Null values for constructing the Wald test statistic. With component
+  Null values for constructing the Wald test statistic. With automatic starting values or component
   assignments, supply one value per retained parameter or a two-element
   vector of null incidence and latency coefficients to use for all pairs.
   }
@@ -63,16 +63,16 @@ Changchang Xu
 }
 \examples{
 data(Simdata_6var, package = "mixcuref.cr")
-
 simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
 formula <- survival::Surv(Time, CENS == 1) ~
-  age10 + Subtype_1 + Subype_2 + Subtype_3 + Clinical_factor_1 + Clinical_factor_2
+  age10 + Subtype_1 + Subtype_2 + Subtype_3 +
+  Clinical_factor_1 + Clinical_factor_2
 
 mixcure.penal.wald.cr.area(
-  formula, data = simdata, true.val = c(0, 0), pl = FALSE,
-  latency_only = "Clinical_factor_2"
+  formula, data = simdata, true.val = c(0, 0), pl = FALSE
 )
 }
+
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):
 % \keyword{ ~kwd1 }

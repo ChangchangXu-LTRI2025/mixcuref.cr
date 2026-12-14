@@ -3,10 +3,9 @@
 ################################
 
 
-mixcure.penal.polar.plcr <- function(formula, data, apct = 0.05, init, pl,
+mixcure.penal.polar.plcr <- function(formula, data, apct = 0.05, init = NULL, pl,
                                      cure_only = NULL, latency_only = NULL, iterlim = 100L) {
-  if (.cr_has_assignment(cure_only, latency_only)) {
-    if (missing(init)) init <- NULL
+  if (is.null(init) || .cr_has_assignment(cure_only, latency_only)) {
     return(.cr_selected_region(formula, data, apct, init, pl, iterlim, cure_only, latency_only))
   }
 

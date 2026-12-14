@@ -1,9 +1,8 @@
-plcr.surface <- function(formula, covar, indata, init, pl, alpha_lo = -2, alpha_hi = 2,
+plcr.surface <- function(formula, covar, indata, init = NULL, pl, alpha_lo = -2, alpha_hi = 2,
                          beta_lo = -2, beta_hi = 2, a_step = 0.1, b_step = 0.1,
                          title_name = NULL, cure_only = NULL, latency_only = NULL) {
 
-if (.cr_has_assignment(cure_only, latency_only)) {
-  if (missing(init)) init <- NULL
+if (is.null(init) || .cr_has_assignment(cure_only, latency_only)) {
   model <- mixcuref::mixcure_profile_model(
     formula, indata, init = init, cure_only = cure_only, latency_only = latency_only
   )

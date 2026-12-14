@@ -39,15 +39,17 @@ Changchang Xu
 }
 \examples{
 data(Simdata_6var, package = "mixcuref.cr")
-
 simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
-formula <- survival::Surv(Time, CENS == 1) ~ age10 + Clinical_factor_2
+formula <- survival::Surv(Time, CENS == 1) ~
+  age10 + Subtype_1 + Subtype_2 + Subtype_3 +
+  Clinical_factor_1 + Clinical_factor_2
 
-fit <- mixcure.penal.polar.plcr(
-  formula, data = simdata, pl = FALSE, latency_only = "Clinical_factor_2"
-)
-mixcure.penal.plcr.area(fit)
+\donttest{
+region <- mixcure.penal.polar.plcr(formula, data = simdata, pl = FALSE, iterlim = 200)
+mixcure.penal.plcr.area(region)
 }
+}
+
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):
 % \keyword{ ~kwd1 }

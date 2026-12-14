@@ -8,7 +8,7 @@ Profile likelihood confidence region estimation by radial-angular method
 Radial-angular method estimated profile likelihood confidence region edge points for logOR and logHR of the same covariate under the Weibull PH MC model, with the option of Firth-type penalized likelihood estimation or standard maximum likelihood estimation.
 }
 \usage{
-mixcure.penal.polar.plcr(formula, data, apct = 0.05, init, pl,
+mixcure.penal.polar.plcr(formula, data, apct = 0.05, init = NULL, pl,
   cure_only = NULL, latency_only = NULL, iterlim = 100L)
 }
 %- maybe also 'usage' for other objects documented here.
@@ -23,7 +23,7 @@ the terms are included in both components.
   \item{init}{
   Starting values ordered by incidence coefficients, latency coefficients, and
   Weibull shape. When component assignments are supplied, either the shared
-  model or selected model starting vector may be used, or \code{init} may be omitted.
+  model or selected model starting vector may be used. Omit \code{init} to obtain automatic starting values.
   }
   \item{pl}{
   if TRUE, uses FT-PL; otherwise uses the usual likelihood for the model.
@@ -67,23 +67,18 @@ Changchang Xu
 }
 \examples{
 data(Simdata_6var, package = "mixcuref.cr")
-
 simdata <- transform(Simdata_6var, age10 = (AGE - 55) / 10)
-formula <- survival::Surv(Time, CENS == 1) ~ age10 + Clinical_factor_2
+formula <- survival::Surv(Time, CENS == 1) ~
+  age10 + Subtype_1 + Subtype_2 + Subtype_3 +
+  Clinical_factor_1 + Clinical_factor_2
 
-# Estimate the profile likelihood region for AGE, scaled by decade.
-fit_ml <- mixcure.penal.polar.plcr(
-  formula, data = simdata, pl = FALSE, latency_only = "Clinical_factor_2"
-)
-fit_ple <- mixcure.penal.polar.plcr(
-  formula, data = simdata, pl = TRUE, latency_only = "Clinical_factor_2"
-)
-
-fit_ml$coefficients
-head(fit_ml$plcr)
-fit_ple$coefficients
-head(fit_ple$plcr)
+\donttest{
+region <- mixcure.penal.polar.plcr(formula, data = simdata, pl = FALSE, iterlim = 200)
+region$coefficients
+head(region$plcr)
 }
+}
+
 % Add one or more standard keywords, see file 'KEYWORDS' in the
 % R documentation directory (show via RShowDoc("KEYWORDS")):
 % \keyword{ ~kwd1 }

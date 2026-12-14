@@ -165,7 +165,7 @@
 
 .cr_selected_wald <- function(formula, data, apct, init, true.val, pl, cure_only, latency_only) {
   .cr_check_level(apct)
-  selected <- .cr_selected_fit(formula, data, init, pl, 100L, cure_only, latency_only)
+  selected <- .cr_selected_fit(formula, data, init, pl, 200L, cure_only, latency_only)
   pairs <- .cr_joint_names(selected$model)
   size <- length(selected$model$init)
   if (!is.numeric(true.val) || !length(true.val) %in% c(2L, size) || any(!is.finite(true.val))) {

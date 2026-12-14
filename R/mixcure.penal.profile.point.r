@@ -9,10 +9,9 @@
 ########## Error checking for cure uppper points iter2;
 ########## maximizer$temp1 is not consistent in and out of iter2 loop;
 
-mixcure.penal.profile.point <- function(formula, data, init, k, kval, pl, iterlim = 200,
+mixcure.penal.profile.point <- function(formula, data, init = NULL, k, kval, pl, iterlim = 200,
                                         cure_only = NULL, latency_only = NULL) {
-  if (.cr_has_assignment(cure_only, latency_only)) {
-    if (missing(init)) init <- NULL
+  if (is.null(init) || .cr_has_assignment(cure_only, latency_only)) {
     model <- mixcuref::mixcure_profile_model(
       formula, data, init = init, cure_only = cure_only, latency_only = latency_only
     )
