@@ -105,13 +105,17 @@ prof_pt <- mixcure.penal.profile.point(
 prof_pt$coefficients[[1L]][1:4]
 ```
 
-The surface example writes `PLCR_surface.html` to the working directory.
+By default, `plcr.surface()` saves `PLCR_surface.html` in the current
+working directory. Use `file` to choose a destination. This example uses the
+current R session's temporary directory and saves the supporting files
+alongside the HTML so it can run without Pandoc.
 
 ```{r}
+surface_file <- tempfile("PLCR_surface-", fileext = ".html")
 plcr.surface(
   subtype_model, covar = "Subtype_1", indata = Simdata_6var, pl = FALSE,
   alpha_lo = -1, alpha_hi = 1, beta_lo = -1, beta_hi = 1,
-  a_step = 1, b_step = 1
+  a_step = 1, b_step = 1, file = surface_file, selfcontained = FALSE
 )
 ```
 

@@ -1,6 +1,7 @@
 plcr.surface <- function(formula, covar, indata, init = NULL, pl, alpha_lo = -2, alpha_hi = 2,
                          beta_lo = -2, beta_hi = 2, a_step = 0.1, b_step = 0.1,
-                         title_name = NULL, cure_only = NULL, latency_only = NULL) {
+                         title_name = NULL, cure_only = NULL, latency_only = NULL,
+                         file = "PLCR_surface.html", selfcontained = TRUE) {
 
 if (is.null(init) || .cr_has_assignment(cure_only, latency_only)) {
   model <- mixcuref::mixcure_profile_model(
@@ -21,17 +22,6 @@ if (is.null(init) || .cr_has_assignment(cure_only, latency_only)) {
     -.cr_profile_fit(model, pair, values, pl, model$init, 200L)$minimum
   }, numeric(1L))
 } else {
-
-library(ggplot2)
-library(ggpubr)
-library(plyr)
-library(ggExtra)
-library(ggfortify)
-library(tidyverse)
-library(png)
-library(ggforce)
-library(htmlwidgets)
-library(plotly)
 
   outdat <- rbind.data.frame()
 for (i in seq(alpha_lo, alpha_hi, by = a_step)) {
@@ -73,6 +63,9 @@ p.exlr <- plotly::plot_ly(
   plotly::config(displayModeBar = TRUE, scrollZoom = TRUE)  # zoom with wheel; toolbar shown
 
 
-htmlwidgets::saveWidget(p.exlr, "PLCR_surface.html", selfcontained = TRUE)
+if (!is.null(file)) {
+  htmlwidgets::saveWidget(widget = p.exlr, file = file,
+                          selfcontained = selfcontained)
+}
 return(p.exlr)
 }
